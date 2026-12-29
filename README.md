@@ -1,116 +1,40 @@
-# GMAO Pro — Système de Gestion de Maintenance
+# GMAO Pro
 
-**GMAO Pro** est une solution complète de Gestion de Maintenance Assistée par Ordinateur (GMAO / CMMS) conçue pour les installations industrielles algériennes. Plateforme enterprise avec support IoT, analytique avancée, et gestion multi-sites.
+Maintenance software for factories: the machine warns, the work order opens, the repair is recorded.
 
----
+<img src=".github/assets/poster.svg" width="100%" alt="GMAO Pro. Maintenance software for factories: the machine warns, the work order opens, the repair is recorded. Each machine has its record, its sensors and its limits. When a reading passes a limit, the machine turns to warning or critical. A work order follows the repair, with parts and hours.">
 
-## Architecture de la Solution
+## How it works
 
-```mermaid
-graph TD
-    Client[Client Web] --> Next[Next.js App Router]
-    Next --> Components[Composants UI - React/Tailwind]
-    Next --> API[API REST]
-    API --> Prisma[Prisma ORM]
-    Prisma --> DB[(Base de données SQLite/PostgreSQL)]
+1. Each machine has its record, its sensors and its limits.
+2. When a reading passes a limit, the machine turns to warning or critical.
+3. A work order follows the repair, with parts and hours.
+
+## What is inside
+
+- Machines, sites and preventive maintenance
+- Work orders, checklists, spare parts and suppliers
+- Sensor screen, alerts, technician figures
+
+## Good to know
+
+A demo. Sensor readings are sample data, not a live factory.
+
+## Run it
+
+```bash
+npm install
+echo DATABASE_URL="file:./dev.db" > .env
+npx prisma db push
+npm run dev        # http://localhost:3001
 ```
 
----
+These commands come from the project files. They have not been tested again for this page.
 
-## Modèle de Données (ERD)
+## Built with
 
-```mermaid
-erDiagram
-    ORGANIZATION ||--o{ SITE : "possède"
-    ORGANIZATION ||--o{ USER : "comprend"
-    ORGANIZATION ||--o{ ASSET : "gère"
-    SITE ||--o{ ASSET : "contient"
-    ASSET ||--o{ WORK_ORDER : "maintenance"
-    USER ||--o{ WORK_ORDER : "demande/effectue"
-    ASSET ||--o{ IOT_SENSOR : "monitoré par"
-    IOT_SENSOR ||--o{ SENSOR_READING : "produit"
-    WORK_ORDER ||--o{ SPARE_PART_USED : "consomme"
-    SPARE_PART ||--o{ SPARE_PART_USED : "utilisé dans"
-```
+Next.js, Prisma, SQLite, Vitest, Playwright.
 
 ---
 
-## Flux de Travail des Interventions (Workflows)
-
-### Cycle de vie d'un Ordre de Travail
-```mermaid
-stateDiagram-v2
-    [*] --> Brouillon: Création OT
-    Brouillon --> Planifie: Planification
-    Planifie --> Assigne: Assignation Technicien
-    Assigne --> En_Cours: Début Intervention
-    En_Cours --> En_Attente: Suspension (Pièce manquante)
-    En_Attente --> En_Cours: Reprise
-    En_Cours --> Termine: Fin Intervention
-    Termine --> Valide: Validation Superviseur
-    Valide --> [*]
-```
-
-### Processus de Création d'OT
-```mermaid
-sequenceDiagram
-    participant U as Utilisateur
-    participant F as Frontend (Next.js)
-    participant B as Backend (API Route)
-    participant D as Base de données (Prisma)
-    
-    U->>F: Soumet le formulaire d'OT
-    F->>B: POST /api/work-orders
-    Note over B: Validation (Zod) + Génération No OT
-    B->>D: Create WorkOrder
-    D-->>B: Retourne l'OT créé
-    B-->>F: Response 201 Created
-    F-->>U: Affiche succès + Redirection
-```
-
----
-
-## Tableau de Bord Analytique et Indicateurs (KPIs)
-
-| Indicateur    | Objectif | Formule                        |
-|---------------|----------|-------------------------------|
-| Disponibilité | > 95%    | MTBF / (MTBF + MTTR)         |
-| MTBF          | > 2000h  | Temps total / Nombre de pannes |
-| MTTR          | < 4h     | Temps total réparation / Pannes|
-| Conformité PM | > 95%    | OTs PM à temps / Total OTs PM  |
-| OEE           | > 85%    | Dispo × Performance × Qualité |
-
----
-
-## Spécifications Techniques
-
-| Composant    | Technologie                                      |
-|--------------|--------------------------------------------------|
-| Framework    | Next.js 16 (App Router)                         |
-| Langage      | TypeScript 5                                    |
-| Styling      | Tailwind CSS 4 + shadcn/ui                      |
-| Base données | SQLite (dev) / PostgreSQL (prod) via Prisma ORM |
-| Graphiques   | Recharts                                        |
-| Tests        | Vitest + React Testing Library + Playwright     |
-
----
-
-## Pipeline CI/CD
-
-```mermaid
-graph LR
-    PR(Pull Request) --> L(Lint)
-    L --> T(Tests)
-    T --> B(Build)
-    B --> E2E(Tests E2E)
-    E2E --> M(Merge Main)
-    M --> S(Déploiement Staging)
-    S --> R(Release Tag)
-    R --> |Approbation| P(Production)
-```
-
----
-
-## Licence
-
-© 2024 **Selma Haci**. Tous droits réservés.
+Made by [Selma Haci](https://github.com/selmahacii).
